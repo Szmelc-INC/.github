@@ -1,0 +1,106 @@
+# Reusable release of a Go app from the Szmelc Core catalog.
+#
+# Builds every program the catalog lists for the calling repository (build.out)
+# for each system Core runs on and attaches them to the GitHub release of the
+# tag, under the names Core looks for:
+#   <program>_<os>_<arch>.gz        Linux, macOS, FreeBSD (gzipped)
+#   <program>_windows_<arch>.exe    Windows
+#   SHA256SUMS                      checksums of all of them
+# A target that does not build is skipped with a warning, the rest is published.
+#
+# Use it from an app repository as .github/workflows/release.yml:
+#
+#   name: release
+#   on:
+#     push:
+#       tags: ['v*']
+#     workflow_dispatch:
+#       inputs:
+#         tag: {description: tag to release, required: true}
+#   permissions:
+#     contents: write
+#   jobs:
+#     release:
+#       uses: Szmelc-INC/.github/.github/workflows/go-release.yml@main
+#       with:
+#         tag: ${{ inputs.tag }}
+name: go-release
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Tag to release; empty means the pushed tag
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Tag
+        id: tag
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          tag=$INPUT_TAG
+          if [ -z "$tag" ] && [ "$REF_TYPE" = tag ]; then tag=$REF_NAME; fi
+          if [ -z "$tag" ]; then echo "::error::push a v* tag or pass one"; exit 1; fi
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Programs from the catalog
+        run: |
+          curl -fsSL https://szmelc-inc.github.io/szmelc-core/catalog.json |
+            jq -r --arg r "$GH_REPO" '.apps[]
+              | select((.repo | ascii_downcase) == ($r | ascii_downcase) and .build.type == "go")
+              | .build.out | to_entries[] | "\(.key) \(.value)"' >programs
+          if [ ! -s programs ]; then
+            echo "::error::$GH_REPO has no Go app in the Szmelc Core catalog"
+            exit 1
+          fi
+          cat programs
+
+      - name: Build
+        run: |
+          mkdir dist
+          targets='linux/amd64 linux/arm64 linux/arm linux/386 linux/riscv64 darwin/amd64 darwin/arm64 freebsd/amd64 freebsd/arm64 windows/amd64 windows/arm64'
+          while read -r prog pkg; do
+            for t in $targets; do
+              os=${t%/*} arch=${t#*/}
+              out=dist/${prog}_${os}_${arch}
+              if [ "$os" = windows ]; then out=$out.exe; fi
+              if CGO_ENABLED=0 GOOS=$os GOARCH=$arch GOARM=6 go build -trimpath -ldflags '-s -w' -o "$out" "./${pkg#./}"; then
+                if [ "$os" != windows ]; then gzip -9n "$out"; fi
+              else
+                echo "::warning::$prog does not build for $t"
+              fi
+            done
+          done <programs
+          cd dist
+          sha256sum -- * >SHA256SUMS
+          cat SHA256SUMS
+
+      - name: Publish
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --verify-tag --title "$TAG" --generate-notes
+          fi
+          gh release upload "$TAG" dist/* --clobber
