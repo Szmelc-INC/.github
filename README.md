@@ -25,37 +25,14 @@ Join our community on Discord:
 
 | Repository | Code Qty | Doc Qty | Code Qual | Staleness | Priority |
 |---|---|---|---|---|---|
-| Szmelc-Suite | 7.6 | 7.8 | 10.0 | 9.7 | 8.9 |
-| Sigma-L | 8.0 | 9.0 | 3.6 | 9.0 | 7.5 |
-| ROCm-Installer | 10.0 | 6.9 | 0.0 | 7.6 | 7.0 |
 | Trash-Upload | 4.7 | 7.5 | 5.6 | 8.9 | 6.6 |
-| Shellcord | 3.4 | 8.2 | 3.6 | 9.9 | 6.0 |
-| xloop | 3.1 | 7.2 | 3.6 | 9.9 | 5.9 |
 | Better-Addons | 5.0 | 6.6 | 0.0 | 9.0 | 5.6 |
-| DNSM | 2.2 | 5.8 | 3.6 | 9.0 | 5.2 |
-| UDM | 2.8 | 5.8 | 3.6 | 8.4 | 5.2 |
-| Szmelc-GSM | 3.8 | 9.1 | 0.0 | 8.9 | 5.1 |
-| BacBot | 1.9 | 5.6 | 3.6 | 9.0 | 5.1 |
-| Stellar-Wizard | 2.4 | 6.3 | 0.0 | 10.0 | 5.0 |
-| RgXKill | 2.5 | 5.7 | 0.0 | 9.8 | 4.9 |
-| XFCE-Additions | 3.7 | 7.7 | 0.0 | 8.4 | 4.9 |
-| Mergstall | 3.7 | 6.9 | 0.0 | 8.4 | 4.8 |
-| xreport | 2.4 | 7.5 | 0.0 | 9.7 | 4.8 |
-| Conky-Widgets | 3.5 | 6.1 | 0.0 | 8.6 | 4.8 |
-| Entropy-Package-Manager | 3.8 | 5.6 | 0.0 | 8.3 | 4.8 |
-| Install-Counter | 3.1 | 6.6 | 0.0 | 8.9 | 4.8 |
-| Cheats | 4.5 | 8.1 | 0.0 | 7.5 | 4.8 |
-| Garbage-Dynamics | 2.2 | 6.2 | 0.0 | 9.7 | 4.8 |
-| Code-Visualizer | 2.2 | 6.4 | 0.0 | 9.7 | 4.7 |
 | BashArmor | 2.7 | 6.2 | 3.6 | 7.3 | 4.7 |
 | Silver-ZSH | 4.4 | 7.6 | 0.0 | 7.4 | 4.7 |
 | SxDLP | 4.1 | 8.1 | 0.0 | 7.5 | 4.6 |
-| SSH-CnC | 2.2 | 6.7 | 0.0 | 9.3 | 4.6 |
 | CommanDOS | 5.2 | 8.3 | 0.0 | 6.3 | 4.6 |
-| PWR | 3.0 | 3.8 | 0.0 | 7.5 | 4.2 |
 | PackerMax | 3.1 | 4.2 | 0.0 | 7.3 | 4.2 |
 | Tmux-CnC | 3.1 | 7.5 | 0.0 | 7.3 | 4.2 |
-| D1SC0CX | 1.9 | 8.3 | 0.0 | 8.4 | 4.1 |
 | OCR | 2.8 | 6.8 | 3.6 | 5.0 | 3.8 |
 | Szmelc-INC.github.io | 1.5 | 4.0 | 0.0 | 7.9 | 3.8 |
 | Szmelc-Etcher | 1.9 | 7.0 | 0.0 | 7.3 | 3.7 |
