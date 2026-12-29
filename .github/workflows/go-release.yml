@@ -7,6 +7,8 @@
 #   <program>_windows_<arch>.exe    Windows
 #   SHA256SUMS                      checksums of all of them
 # A target that does not build is skipped with a warning, the rest is published.
+# The tag without its "v" is stamped into main.version and into Version of the
+# app's own .../cli packages, whichever the program has (as a var, not a const).
 #
 # Use it from an app repository as .github/workflows/release.yml:
 #
@@ -77,15 +79,27 @@ jobs:
           cat programs
 
       - name: Build
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
         run: |
+          version=${TAG#v}
+          if ! [[ $version =~ ^[0-9A-Za-z._+-]+$ ]]; then
+            echo "::error::cannot use tag '$TAG' as a version"
+            exit 1
+          fi
           mkdir dist
           targets='linux/amd64 linux/arm64 linux/arm linux/386 linux/riscv64 darwin/amd64 darwin/arm64 freebsd/amd64 freebsd/arm64 windows/amd64 windows/arm64'
           while read -r prog pkg; do
+            # -X on a variable the program does not have is ignored by the linker.
+            ldflags="-s -w -X main.version=$version"
+            clis=$(go list -deps -f '{{with .Module}}{{if .Main}}{{$.ImportPath}}{{end}}{{end}}' "./${pkg#./}" | grep '/cli$' || true)
+            for p in $clis; do ldflags="$ldflags -X $p.Version=$version"; done
+            echo "$prog: $ldflags"
             for t in $targets; do
               os=${t%/*} arch=${t#*/}
               out=dist/${prog}_${os}_${arch}
               if [ "$os" = windows ]; then out=$out.exe; fi
-              if CGO_ENABLED=0 GOOS=$os GOARCH=$arch GOARM=6 go build -trimpath -ldflags '-s -w' -o "$out" "./${pkg#./}"; then
+              if CGO_ENABLED=0 GOOS=$os GOARCH=$arch GOARM=6 go build -trimpath -ldflags "$ldflags" -o "$out" "./${pkg#./}"; then
                 if [ "$os" != windows ]; then gzip -9n "$out"; fi
               else
                 echo "::warning::$prog does not build for $t"
